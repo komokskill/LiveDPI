@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https://assets.livedpi.invalid">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiveDPI</title><style>/*STYLE*/</style></head>
+<body>
+<canvas id="planet" hidden></canvas><canvas id="stars"></canvas>
+<header>
+<div class="brand"><svg viewBox="0 0 32 32" width="32" height="32"><path d="M3 20l5-9m4 14L21 7m3 13 5-9" stroke="currentColor" fill="none" stroke-width="4" stroke-linecap="round"/></svg>LiveDPI<span>.</span></div>
+<nav><button data-tab="dpi"><i data-icon="shield"></i>Обход DPI</button><button data-tab="vpn"><i data-icon="globe"></i>VPN</button><button data-tab="tools"><i data-icon="grid"></i>Инструменты</button></nav>
+<div class="win"><button id="min" title="Свернуть"><i data-icon="min"></i></button><button id="close" title="Закрыть"><i data-icon="close"></i></button></div>
+</header>
+<main>
+<section id="home">
+<div class="intro">
+<button id="power"><i data-icon="power"></i></button>
+<h1 id="status">Отключено</h1><p id="subtitle"></p>
+</div>
+<div id="dpiControls" class="controls">
+<button class="picker" id="pick" aria-expanded="false"><i data-icon="layers"></i><span><small>Профиль обхода</small><strong id="profileName"></strong></span><i data-icon="chev"></i></button>
+<div id="dropdown" hidden>
+<div class="segment" id="filters"></div><div id="profiles" class="list"></div>
+</div>
+<div class="row"><button id="start" class="primary swap"></button><button id="test"><i data-icon="wave"></i>Тест профилей</button></div>
+</div>
+<div id="vpnControls" class="controls" hidden>
+<div id="countries"></div>
+<div class="row"><button id="connect" class="primary swap"></button><button id="configure"><i data-icon="sliders"></i>Настройки VPN</button></div>
+<div class="usage"><div><span>Трафик VPN</span><strong id="used"></strong></div><div class="track" role="progressbar" aria-label="Трафик VPN" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div></div>
+</div>
+</section>
+<section id="tools" class="page" hidden>
+<h1>Инструменты</h1>
+<div class="stack">
+<button class="tool" data-page="settings"><i data-icon="globe"></i><span>Настройки VPN<small id="coreHint"></small></span><i data-icon="right"></i></button>
+<button class="tool" data-page="custom"><i data-icon="layers"></i><span>Мои конфигурации<small id="count"></small></span><i data-icon="right"></i></button>
+<button class="tool" data-page="dns"><i data-icon="dns"></i><span>DNS<small>Выбор сервера и сетевого адаптера</small></span><i data-icon="right"></i></button>
+<button class="tool" data-page="roblox"><i data-icon="roblox"></i><span>Картинки Roblox<small id="rbHint"></small></span><i data-icon="right"></i></button>
+<button class="tool" data-page="telegram"><i data-icon="send"></i><span>TG WS Proxy<small id="tgHint"></small></span><i data-icon="right"></i></button>
+<button class="tool" data-page="themes"><i data-icon="sliders"></i><span>Настройки<small>Тема, фон и версия</small></span><i data-icon="right"></i></button>
+</div>
+</section>
+<section id="detail" class="page" hidden>
+<div class="pagehead"><button id="back" class="icon" title="Назад"><i data-icon="back"></i></button><h1 id="title"></h1></div>
+<article id="settings" hidden>
+<h3>Ядро подключения</h3>
+<div id="cores" class="segment"></div>
+<h3>Приложения в обход VPN</h3>
+<p>Выбранные приложения будут подключаться напрямую.</p>
+<div id="apps" class="list"></div>
+<button id="addApp" class="full"><i data-icon="plus"></i>Выбрать процессы</button>
+<button class="tool" id="manage"><i data-icon="layers"></i><span>Мои конфигурации</span><i data-icon="right"></i></button>
+<p id="vpnHint"></p>
+</article>
+<article id="custom" hidden>
+<div class="line"><h3>Профили VLESS</h3><span id="total"></span></div>
+<p>Три встроенных профиля и до семи своих. Вставьте одну конфигурацию VLESS с TLS или REALITY. Подписки не поддерживаются.</p>
+<div id="importBox">
+<input id="link" type="password" autocomplete="off" spellcheck="false" maxlength="8192" placeholder="vless://…" aria-label="Конфигурация VLESS">
+<div class="row"><select id="flag" aria-label="Страна"></select><button class="primary" id="import"><i data-icon="plus"></i>Добавить</button></div>
+</div>
+<p id="importHint"></p><div class="list" id="nodes"></div>
+</article>
+<article id="dns" hidden>
+<h3>Сетевой адаптер</h3>
+<div id="nicMenu" class="menu"></div><p id="actual"></p>
+<div class="line"><h3>Сервер IPv4</h3><button class="small" id="newDns"><i data-icon="plus"></i>Свой DNS</button></div>
+<div id="dnsMenu" class="menu"></div>
+<div class="line dnsInfo"><span id="dnsNote"></span><button class="small" id="forgetDNS" hidden>Убрать из списка</button></div>
+<div class="row"><button id="dnsTest"><i data-icon="wave"></i>Проверить</button><button class="primary" id="apply">Применить<i data-icon="arrow"></i></button></div>
+<p>Перед сменой DNS сохраним исходные параметры адаптера. Вернуть их можно в списке серверов.</p>
+</article>
+<article id="doh" hidden>
+<div class="segment" id="dnsKinds"></div>
+<div class="fields">
+<label>Название<input id="dnsName" placeholder="Мой сервер" maxlength="36"></label>
+<label>Адрес IPv4<input id="dnsIP" placeholder="1.1.1.1" maxlength="15"></label>
+<label id="dohBox">URL сервера DoH<input id="dnsURL" placeholder="https://cloudflare-dns.com/dns-query" maxlength="512"></label>
+</div>
+<p id="dnsHelp"></p>
+<div class="row"><button id="probe"><i data-icon="wave"></i>Проверить</button><button id="saveDNS" class="primary">Добавить</button></div>
+</article>
+<article id="processes" hidden>
+<div class="line"><input id="search" placeholder="Найти приложение или процесс" autocomplete="off"><button id="reload" title="Обновить список" class="icon"><i data-icon="refresh"></i></button></div>
+<div class="list" id="processList"></div>
+<button id="acceptApps" class="primary full"></button>
+</article>
+<article id="telegram" hidden>
+<div class="tool"><i data-icon="send"></i><span>TG WS Proxy<small id="tgState"></small></span><button id="tg" class="toggle" aria-label="Прокси Telegram"></button></div>
+<button id="tgLink" class="primary full" hidden>Открыть Telegram<i data-icon="external"></i></button>
+<h3>Локальный порт</h3>
+<div class="row"><input type="number" id="port" min="1024" max="65535"><button id="savePort">Сохранить порт</button></div>
+<button id="regenerate" class="full"><i data-icon="refresh"></i>Создать новый ключ прокси</button>
+<p>Старый ключ перестанет работать. После смены порта или ключа обновите подключение в Telegram.</p>
+<div class="tool"><i data-icon="wave"></i><span>Быстрая загрузка<small class="badge">Экспериментально</small></span><button class="toggle" id="fast" aria-label="Быстрая загрузка"></button></div>
+<p>Удваивает пул соединений и размер буфера. Медиа могут загружаться быстрее, но расход памяти и число соединений вырастут.</p>
+</article>
+<article id="roblox" hidden>
+<div class="tool"><i data-icon="roblox"></i><span>EscRBPicture<small id="fixState"></small></span><button id="rb" class="toggle" aria-label="Исправление Roblox"></button></div>
+<button id="flush" class="full"><i data-icon="refresh"></i>Очистить кэш DNS</button>
+<div class="row"><button id="player">Перезапустить Roblox</button><button id="studio">Перезапустить Studio</button></div>
+<h3>Аватары и превью</h3>
+<p>Сохраните проект в Studio перед перезапуском. Если окно останется открытым, LiveDPI не будет закрывать его принудительно.</p>
+<div class="note"><i data-icon="lock"></i><p>LiveDPI сохранит копию hosts, добавит четыре адреса tr.rbxcdn.com и очистит кэш DNS. При отключении удалятся только строки с меткой RobloxImageFix.</p></div>
+</article>
+<article id="themes" hidden>
+<h3>Тема оформления</h3><div id="themesList"></div>
+<div class="tool"><i data-icon="spark"></i><span>Анимации<small>Движение фона и плавные переходы</small></span><button class="toggle" id="motion" aria-label="Анимации"></button></div>
+<button class="tool" id="chooseBg"><i data-icon="planet"></i><span>Фон<small id="bgHint"></small></span><i data-icon="right"></i></button>
+<button class="tool" id="showAbout"><i data-icon="info"></i><span>О приложении<small>Версия, ядра и GitHub</small></span><i data-icon="right"></i></button>
+</article>
+<article id="background" hidden>
+<div id="bgKinds" class="segment"></div>
+<div id="sliders"></div><p id="bgInfo"></p>
+<button id="resetBg" class="full"><i data-icon="refresh"></i>Значения по умолчанию</button>
+</article>
+<article id="about" hidden>
+<div class="identity"><div class="brand"></div><b>3.2.0</b></div>
+<div class="spec"><div>Обход DPI<strong>winws2 · zapret2</strong></div><div>Драйвер<strong>WinDivert</strong></div><div>VPN и TUN<strong>sing-box 1.14.11</strong></div><div>VPN<strong>Xray 26.12.22</strong></div><div>Telegram<strong>TG WS Proxy 1.12.0</strong></div></div>
+<button id="github" class="primary full">Проект на GitHub<i data-icon="external"></i></button>
+</article>
+<article id="tests" hidden>
+<div id="testSelection">
+<div class="line"><div id="testFilters" class="segment"></div><button class="small" id="selectAll">Выбрать все</button><button class="small" id="selectNone">Снять выбор</button></div>
+<div class="list" id="checkProfiles"></div>
+<div class="line"><p id="selectedCount"></p><button class="primary" id="runTests"><i data-icon="wave"></i>Начать проверку</button></div>
+</div>
+<div id="tested" hidden>
+<div class="line"><span id="testNote"></span><button id="cancel" class="small" hidden>Остановить</button><button class="small" id="changeTests">Выбрать профили</button></div>
+<div id="frame"><div id="results" class="list"></div></div>
+<div class="legend"><span>TCP в мс · среднее по доступным адресам</span><span>— нет TCP · × ошибка HTTPS</span></div>
+</div>
+</article>
+</section>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>/*SCRIPT*/</script></body></html>

@@ -1,0 +1,13 @@
+/core/
+/preview/
+/Check.exe
+/LiveDPI.exe
+/presets.bundle
+*.dat
+*.zip
+*.log
+__pycache__/
+*.pyc
+.env
+.vs/
+/Smoke.exe

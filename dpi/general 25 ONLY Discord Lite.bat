@@ -1,0 +1,53 @@
+@echo off
+chcp 65001 > nul
+:: 65001 - UTF-8
+
+cd /d "%~dp0"
+call service.bat status_zapret
+call service.bat load_user_lists
+echo:
+
+set "BIN=%~dp0bin\"
+set "LISTS=%~dp0lists\"
+set "LUA=%~dp0lua\"
+cd /d "%BIN%"
+
+start "zapret: %~n0" /min "%BIN%winws2.exe" --wf-tcp-out=443,2053,2083,2087,2096,8443 --wf-udp-out=443,19294-19344,50000-50100 ^
+--blob=zero4:0x00000000 ^
+--lua-init=@"%LUA%blobs.lua" ^
+--lua-init=@"%LUA%zapret-lib.lua" ^
+--lua-init=@"%LUA%zapret-antidpi.lua" ^
+--template=i ^
+--ipset-exclude="%LISTS%ipset-exclude.txt" --ipset-exclude="%LISTS%ipset-exclude-user.txt" ^
+--new ^
+--template=h ^
+--hostlist-exclude="%LISTS%list-exclude.txt" --hostlist-exclude="%LISTS%list-exclude-user.txt" ^
+--import=i ^
+--new ^
+--name="Discord TLS" ^
+--filter-tcp=443 ^
+--hostlist-domains=dis.gd,discord-attachments-uploads-prd.storage.googleapis.com,discord.app,discord.co,discord.com,discord.design,discord.dev,discord.gift,discord.gifts,discord.gg,discord.media,discord.new,discord.store,discord.status,discord-activities.com,discordactivities.com,discordapp.com,discordapp.net,discordcdn.com,discordmerch.com,discordpartygames.com,discordsays.com,discordsez.com,discordstatus.com ^
+--import=h ^
+--payload=tls_client_hello ^
+--lua-desync=multisplit:pos=1,midsld ^
+--new ^
+--name="Selected QUIC" ^
+--filter-udp=443 ^
+--hostlist-domains=dis.gd,discord-attachments-uploads-prd.storage.googleapis.com,discord.app,discord.co,discord.com,discord.design,discord.dev,discord.gift,discord.gifts,discord.gg,discord.media,discord.new,discord.store,discord.status,discord-activities.com,discordactivities.com,discordapp.com,discordapp.net,discordcdn.com,discordmerch.com,discordpartygames.com,discordsays.com,discordsez.com,discordstatus.com ^
+--import=h ^
+--payload=quic_initial ^
+--lua-desync=fake:blob=quic_google2:repeats=3 ^
+--new ^
+--name="Discord Voice" ^
+--filter-udp=19294-19344,50000-50100 ^
+--import=i ^
+--filter-l7=discord,stun ^
+--payload=discord_ip_discovery,stun ^
+--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6 ^
+--new ^
+--name="Discord Media" ^
+--filter-tcp=2053,2083,2087,2096,8443 ^
+--import=h ^
+--hostlist-domains=discord.media ^
+--payload=tls_client_hello ^
+--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google

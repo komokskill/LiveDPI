@@ -1,0 +1,45 @@
+@echo off
+chcp 65001 > nul
+:: 65001 - UTF-8
+
+cd /d "%~dp0"
+call service.bat status_zapret
+call service.bat load_youtube_ws
+call service.bat load_user_lists
+echo:
+
+set "BIN=%~dp0bin\"
+set "LISTS=%~dp0lists\"
+set "LUA=%~dp0lua\"
+cd /d "%BIN%"
+
+start "zapret: %~n0" /min "%BIN%winws2.exe" --wf-tcp-out=443 --wf-udp-out=443 %YoutubeWSOptions% ^
+--blob=zero4:0x00000000 ^
+--lua-init=@"%LUA%blobs.lua" ^
+--lua-init=@"%LUA%zapret-lib.lua" ^
+--lua-init=@"%LUA%zapret-antidpi.lua" ^
+--template=i ^
+--ipset-exclude="%LISTS%ipset-exclude.txt" --ipset-exclude="%LISTS%ipset-exclude-user.txt" ^
+--new ^
+--template=h ^
+--hostlist-exclude="%LISTS%list-exclude.txt" --hostlist-exclude="%LISTS%list-exclude-user.txt" ^
+--import=i ^
+--new ^
+%YoutubeWSProfile% ^
+--name="YouTube TLS" ^
+--filter-tcp=443 ^
+--hostlist-domains=youtube.com,youtu.be,youtube-nocookie.com,googlevideo.com,ytimg.com,youtubei.googleapis.com,youtube.googleapis.com,yt3.ggpht.com,yt4.ggpht.com,yt3.googleusercontent.com,youtubeembeddedplayer.googleapis.com,youtubekids.com ^
+--import=h ^
+--payload=tls_client_hello ^
+--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=7 ^
+--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=6 ^
+--lua-desync=multisplit:pos=sld,sld+3,endhost-1:seqovl=600:seqovl_pattern=tls_google3:ip_id=zero ^
+--new ^
+--name="Selected QUIC" ^
+--filter-udp=443 ^
+--hostlist-domains=youtube.com,youtu.be,youtube-nocookie.com,googlevideo.com,ytimg.com,youtubei.googleapis.com,youtube.googleapis.com,yt3.ggpht.com,yt4.ggpht.com,yt3.googleusercontent.com,youtubeembeddedplayer.googleapis.com,youtubekids.com ^
+--import=h ^
+--payload=quic_initial ^
+--lua-desync=fake:blob=quic_google2:repeats=4 ^
+--lua-desync=fake:blob=quic_google3:repeats=1 ^
+--lua-desync=udplen:increment=32:min=1200:max=1300
